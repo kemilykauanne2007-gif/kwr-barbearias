@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KWR BARBEARIAS - AGENDAMENTO ARTHUR</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+body{
+background:#0f0f0f;
+color:white;
+font-family:Arial;
+margin:0;
+text-align:center;
+}
+
+header{
+background:linear-gradient(90deg,#000,#1a1a1a);
+padding:30px;
+font-size:22px;
+letter-spacing:2px;
+font-weight:bold;
+border-bottom:2px solid #c59d5f;
+}
+
+.container{
+max-width:500px;
+margin:auto;
+padding:20px;
+}
+
+select,input,button{
+width:100%;
+padding:12px;
+margin:10px 0;
+border-radius:8px;
+border:none;
+font-size:16px;
+}
+
+button{
+background:#c59d5f;
+font-weight:bold;
+cursor:pointer;
+}
+
+button:hover{
+background:#e6b76d;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+KWR BARBEARIAS - AGENDAMENTO ARTHUR
+</header>
+
+<div class="container">
+
+<h3>Escolha o serviço</h3>
+
+<select id="servico">
+<option>Corte masculino - R$45</option>
+<option>Corte + sobrancelha - R$50</option>
+<option>Corte + barba + sobrancelha - R$80</option>
+<option>Corte infantil - R$50</option>
+<option>Barba - R$30</option>
+<option>Sobrancelha - R$15</option>
+<option>Pézinho - R$20</option>
+<option>Raspar na lâmina - R$25</option>
+</select>
+
+<input type="date" id="data">
+<select id="horario"></select>
+<input type="text" id="nome" placeholder="Seu nome">
+<input type="text" id="telefone" placeholder="Seu telefone">
+
+<button onclick="agendar()">Reservar</button>
+
+</div>
+
+<script>
+
+const supabase = window.supabase.createClient(
+"https://tmwfgkdpebnauyihmgbl.supabase.co",
+"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRtd2Zna2RwZWJuYXV5aWhtZ2JsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzEyOTQyMjUsImV4cCI6MjA4Njg3MDIyNX0.Yh46t4_C_wjy6Ov-3lTvkTiTNXdzONirlQE6xIKRqrM"
+);
+
+const horarioSelect=document.getElementById("horario");
+
+function gerarHorarios(dia){
+horarioSelect.innerHTML="";
+
+let horarios=[];
+
+if(dia>=1 && dia<=3){
+for(let h=13;h<20;h++){
+if(h!==16) horarios.push(h+":00");
+}
+}
+
+if(dia>=4 && dia<=6){
+for(let h=9;h<20;h++){
+if(h!==12 && h!==16) horarios.push(h+":00");
+}
+}
+
+horarios.forEach(h=>{
+let opt=document.createElement("option");
+opt.value=h;
+opt.innerHTML=h;
+horarioSelect.appendChild(opt);
+});
+}
+
+document.getElementById("data").addEventListener("change",async function(){
+let d=new Date(this.value);
+let dia=d.getDay();
+
+if(dia===0){
+alert("Domingo fechado");
+this.value="";
+return;
+}
+
+gerarHorarios(dia);
+
+let { data } = await supabase.from("reservas").select("horario").eq("data", this.value);
+
+if(data){
+data.forEach(r=>{
+let opt=[...horarioSelect.options].find(o=>o.value===r.horario);
+if(opt) opt.remove();
+});
+}
+})async function agendar(){
+let nome=document.getElementById("nome").value;
+let telefone=document.getElementById("telefone").value;
+let servico=document.getElementById("servico").value;
+let data=document.getElementById("data").value;
+let horario=document.getElementById("horario").value;
+
+if(!nome||!telefone||!data||!horario){
+alert("Preencha todos os campos");
+return;
+}
+
+await supabase.from("reservas").insert([
+{nome,telefone,servico,data,horario}
+]);
+
+alert("Agendamento realizado com sucesso!");
+location.reload();
+}
+
+</script>
+
+</body>
+</html>
